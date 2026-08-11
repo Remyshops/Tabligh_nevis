@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مُهر آگهی</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap');
+  :root {
+    --paper: #F1EFE6; --paper-2: #E9E5D6; --ink: #211D18; --ink-soft: #5B5648;
+    --forest: #2C5F46; --forest-dark: #1E4433; --stamp: #5B3A8E; --stamp-light: #ECE5F7; --line: #D8D3C4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); }
+  body { font-family: 'Vazirmatn', sans-serif; color: var(--ink); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 18px 40px; }
+  .eyebrow { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .12em; color: var(--stamp); text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 26px; font-weight: 900; margin: 0 0 4px; color: var(--forest-dark); }
+  .subtitle { color: var(--ink-soft); font-size: 13.5px; margin-bottom: 22px; }
+  .steps-row { display: flex; justify-content: space-between; margin-bottom: 26px; position: relative; }
+  .steps-row::before { content: ""; position: absolute; top: 15px; right: 24px; left: 24px; height: 1px; background: var(--line); }
+  .step-dot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .step-dot .circle { width: 30px; height: 30px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft); transition: all .25s; }
+  .step-dot.active .circle { border-color: var(--forest); color: var(--forest); background: #fff; }
+  .step-dot.done .circle { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .step-dot .lbl { font-size: 10.5px; color: var(--ink-soft); }
+  .step-dot.active .lbl { color: var(--forest-dark); font-weight: 700; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 20px; margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; color: var(--forest-dark); }
+  input[type="text"], input[type="password"], textarea, input[type="number"] {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 12px;
+    font-family: 'Vazirmatn', sans-serif; font-size: 14px; color: var(--ink); background: var(--paper);
+    outline: none; transition: border-color .2s;
+  }
+  input:focus, textarea:focus { border-color: var(--forest); }
+  textarea { resize: vertical; min-height: 90px; margin-bottom: 16px; }
+  input[type="text"], input[type="password"] { margin-bottom: 16px; }
+  .platform-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .plat-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 11px; cursor: pointer; background: var(--paper); transition: all .15s; text-align: right; }
+  .plat-card:hover { border-color: var(--forest); }
+  .plat-card.sel { border-color: var(--forest); background: #fff; box-shadow: 0 0 0 2px var(--forest) inset; }
+  .plat-card .emoji { font-size: 22px; }
+  .plat-card .title { font-weight: 700; font-size: 14.5px; }
+  .plat-card .sub { font-size: 12px; color: var(--ink-soft); }
+  .fw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fw-card { border: 1.5px solid var(--line); border-radius: 11px; padding: 12px; cursor: pointer; background: var(--paper); transition: all .15s; }
+  .fw-card:hover { border-color: var(--stamp); }
+  .fw-card.sel { border-color: var(--stamp); background: var(--stamp-light); }
+  .fw-card .code { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 15px; color: var(--stamp); }
+  .fw-card .name { font-size: 12.5px; font-weight: 700; margin: 3px 0 4px; }
+  .fw-card .desc { font-size: 11px; color: var(--ink-soft); line-height: 1.5; }
+  .msg-note { background: var(--stamp-light); border: 1px dashed var(--stamp); border-radius: 10px; padding: 14px; font-size: 13px; color: var(--forest-dark); }
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+  button.nav { font-family: 'Vazirmatn', sans-serif; font-weight: 700; font-size: 14px; border: none; border-radius: 10px; padding: 12px 18px; cursor: pointer; transition: opacity .15s; }
+  button.nav:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-primary { background: var(--forest); color: #fff; flex: 1; }
+  .btn-primary:hover:not(:disabled) { background: var(--forest-dark); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 1.5px solid var(--line); }
+  .result-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px 20px; position: relative; overflow: hidden; }
+  .result-text { white-space: pre-wrap; line-height: 1.9; font-size: 14.5px; margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 16px; }
+  .result-head { display: flex; align-items: center; justify-content: space-between; }
+  .stamp-badge { color: var(--stamp); opacity: .9; animation: stampIn .5s ease-out; }
+  @keyframes stampIn { 0% { transform: scale(2) rotate(-15deg); opacity: 0; } 70% { transform: scale(.9) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(-6deg); opacity: 1; } }
+  .copy-btn { font-family: 'Space Mono', monospace; font-size: 12px; border: 1.5px solid var(--forest); color: var(--forest); background: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .copy-btn:hover { background: var(--forest); color: #fff; }
+  .err { color: #A23B2E; font-size: 13px; margin-top: 10px; }
+  .loading-line { font-size: 13px; color: var(--ink-soft); text-align: center; padding: 30px 0; }
+  .num-row { display: flex; align-items: center; gap: 10px; }
+  .num-row input { width: 90px; }
+  .key-note { font-size: 11.5px; color: var(--ink-soft); margin-top: -8px; margin-bottom: 16px; line-height: 1.7; }
+  .key-note a { color: var(--stamp); }
+  .settings-link { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--ink-soft); cursor: pointer; text-decoration: underline; float: left; margin-top: -30px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const FRAMEWORKS = [
+  { code: "PAS", name: "مشکل - تشدید - راه‌حل", desc: "اول مشکل مخاطب رو نشون میده، بعد بزرگش می‌کنه، بعد محصول رو راه‌حل معرفی می‌کنه." },
+  { code: "FAB", name: "ویژگی - مزیت - فایده", desc: "ویژگی فنی محصول رو میگه، مزیتش رو توضیح میده، به فایده‌ی نهایی برای مشتری وصل می‌کنه." },
+  { code: "AIDA", name: "توجه - علاقه - تمایل - اقدام", desc: "با یه جمله‌ی جذاب توجه می‌گیره، علاقه می‌سازه، تمایل به خرید ایجاد می‌کنه، دعوت به اقدام می‌کنه." },
+  { code: "PAPA", name: "مشکل - تشدید - اثبات - اقدام", desc: "شبیه PAS ولی به‌جای راه‌حل ساده، با اثبات و مدرک (نتیجه واقعی) اعتمادسازی می‌کنه." },
+  { code: "4P", name: "تصویر - وعده - اثبات - سوق", desc: "یه تصویر ذهنی می‌سازه، وعده نتیجه میده، اثباتش می‌کنه، مخاطب رو به خرید سوق میده." },
+  { code: "RAD", name: "نتیجه - مزیت - جزئیات", desc: "مستقیم می‌ره سراغ نتیجه‌ای که مشتری می‌گیره، مزیتش رو میگه و با جزئیات دقیق تکمیل می‌کنه." },
+  { code: "SLAP", name: "توقف - نگاه - اقدام - خرید", desc: "مخاطب رو با یه قلاب متوقف می‌کنه، توجهش رو جلب می‌کنه، وادار به اقدام و خرید می‌کنه." },
+];
+const PLATFORMS = [
+  { id: "divar", title: "دیوار", sub: "آگهی نیازمندی با فرمول تبلیغ‌نویسی", emoji: "🏷️" },
+  { id: "instagram", title: "اینستاگرام", sub: "کپشن + ترغیب به کامنت + هشتگ", emoji: "📷" },
+  { id: "messenger", title: "پیام‌رسان‌ها", sub: "ایتا، روبیکا، تلگرام، بله", emoji: "💬" },
+];
+
+let state = {
+  step: 1,
+  productName: "", productDesc: "", platform: null, framework: null, divarMode: "simple",
+  igInstruction: "", hashtagCount: 15, copied: false
+};
+
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = mainScreenHTML();
+  attachMainScreen();
+}
+
+function stepLabels() { return ["کالا", "پلتفرم", "تنظیمات", "خروجی"]; }
+
+function stampBadgeSVG() {
+  return `<svg viewBox="0 0 120 120" width="72" height="72">
+    <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="3" />
+    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 4" />
+    <text x="60" y="56" text-anchor="middle" font-family="'Space Mono', monospace" font-size="13" font-weight="700" fill="currentColor">آماده</text>
+    <text x="60" y="72" text-anchor="middle" font-family="'Vazirmatn', sans-serif" font-size="9" fill="currentColor">تولید شد</text>
+  </svg>`;
+}
+
+function mainScreenHTML() {
+  const canContinue1 = state.productName.trim().length > 0 && state.productDesc.trim().length > 0;
+  const canContinue2 = !!state.platform;
+  const canGenerate =
+    state.platform === "divar" ? !!state.framework :
+    state.platform === "instagram" ? state.igInstruction.trim().length > 0 && state.hashtagCount > 0 :
+    state.platform === "messenger" ? true : false;
+
+  let stepsHTML = `<div class="steps-row">` + stepLabels().map((lbl, i) => {
+    const n = i + 1;
+    const cls = n === state.step ? "active" : n < state.step ? "done" : "";
+    return `<div class="step-dot ${cls}"><div class="circle">${n < state.step ? "✓" : n}</div><div class="lbl">${lbl}</div></div>`;
+  }).join("") + `</div>`;
+
+  let body = "";
+
+  if (state.step === 1) {
+    body = `
+      <div class="card">
+        <label>نام کالا</label>
+        <input type="text" id="productName" value="${escapeAttr(state.productName)}" placeholder="مثلاً: اسپری نانو ضدلک شیشه گ‌پلاس" />
+        <label>توضیحات کالا</label>
+        <textarea id="productDesc" placeholder="ویژگی‌ها، حجم، کاربرد، مزیت نسبت به مشابه‌ها...">${escapeHTML(state.productDesc)}</textarea>
+        <div class="btn-row">
+          <button class="nav btn-primary" id="toStep2" ${canContinue1 ? "" : "disabled"}>ادامه</button>
+        </div>
+      </div>`;
+  } else if (state.step === 2) {
+    body = `
+      <div class="card">
+        <label>پلتفرم مقصد</label>
+        <div class="platform-grid">
+          ${PLATFORMS.map(p => `
+            <div class="plat-card ${state.platform === p.id ? "sel" : ""}" data-plat="${p.id}">
+              <span class="emoji">${p.emoji}</span>
+              <div><div class="title">${p.title}</div><div class="sub">${p.sub}</div></div>
+            </div>`).join("")}
+        </div>
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="nav btn-ghost" id="toStep1">بازگشت</button>
+          <button class="nav btn-primary" id="toStep3" ${canContinue2 ? "" : "disabled"}>ادامه</button>
+        </div>
+      </div>`;
+  } else if (state.step === 3 && state.platform === "divar") {
+    const canGenPro = true;
+    body = `
+      <div class="card">
+        <label>حالت آگهی‌نویسی</label>
+        <div class="btn-row" style="margin-bottom:18px;">
+          <button class="nav ${state.divarMode === "simple" ? "btn-primary" : "btn-ghost"}" id="modeSimple" style="flex:1;">استاندارد (یک فرمول)</button>
+          <button class="nav ${state.divarMode === "pro" ? "btn-primary" : "btn-ghost"}" id="modePro" style="flex:1;">ژنرال دیوار — حرفه‌ای 🎖️</button>
+        </div>
+        ${state.divarMode === "simple" ? `
+          <label>فرمول تبلیغ‌نویسی</label>
+          <div class="fw-grid">
+            ${FRAMEWORKS.map(f => `
+              <div class="fw-card ${state.framework === f.code ? "sel" : ""}" data-fw="${f.code}">
+                <div class="code">${f.code}</div><div class="name">${f.name}</div><div class="desc">${f.desc}</div>
+              </div>`).join("")}
+          </div>
+        ` : `
+          <div class="msg-note">
+            این حالت یه پرامپت کامل و حرفه‌ای می‌سازه که هوش مصنوعی رو مثل یه استراتژیست رشد دیوار به کار می‌گیره: تحلیل ۱۰ آگهی رقیب، تولید ۳۰ عنوان و امتیازدهی، نوشتن آگهی با هر ۷ فرمول و انتخاب برنده، نقد از دید یه مشتری بدبین، پیشنهاد عکس و قیمت، و بررسی قوانین دیوار.
+            <br/><br/>
+            چون این حالت جزئیات بیشتری (شهر، قیمت، مزیت نسبت به رقبا و...) لازم داره، وقتی پرامپت رو به هوش مصنوعی دادی، اگه چیزی کم بود خودش ازت می‌پرسه.
+          </div>
+        `}
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="nav btn-ghost" id="backTo2">بازگشت</button>
+          <button class="nav btn-primary" id="genBtn" ${(state.divarMode === "pro" ? canGenPro : canGenerate) ? "" : "disabled"}>ساخت پرامپت</button>
+        </div>
+      </div>`;
+  } else if (state.step === 3 && state.platform === "instagram") {
+    body = `
+      <div class="card">
+        <label>مشتری چیکار کنه؟ (مثلاً: عدد ۱ رو کامنت کنید تا لینک خرید براتون دایرکت بشه)</label>
+        <textarea id="igInstruction" placeholder="توضیح بده مشتری چی باید کامنت بذاره و چی می‌گیره...">${escapeHTML(state.igInstruction)}</textarea>
+        <label>تعداد هشتگ</label>
+        <div class="num-row" style="margin-bottom:16px;">
+          <input type="number" id="hashtagCount" min="1" max="30" value="${state.hashtagCount}" />
+        </div>
+        <div class="btn-row">
+          <button class="nav btn-ghost" id="backTo2">بازگشت</button>
+          <button class="nav btn-primary" id="genBtn" ${canGenerate ? "" : "disabled"}>ساخت پرامپت</button>
+        </div>
+      </div>`;
+  } else if (state.step === 3 && state.platform === "messenger") {
+    body = `
+      <div class="card">
+        <div class="msg-note">یک پرامپت آماده برای متن تبلیغاتی ایتا، روبیکا، تلگرام و بله بر اساس نام و توضیحات کالا می‌سازم.</div>
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="nav btn-ghost" id="backTo2">بازگشت</button>
+          <button class="nav btn-primary" id="genBtn">ساخت پرامپت</button>
+        </div>
+      </div>`;
+  } else if (state.step === 4) {
+    body = `
+      <div class="result-card">
+        <div class="result-head">
+          <div class="stamp-badge">${stampBadgeSVG()}</div>
+          <button class="copy-btn" id="copyBtn">${state.copied ? "کپی شد ✓" : "کپی پرامپت"}</button>
+        </div>
+        <div class="msg-note" style="margin-top:14px;">پرامپت خودکار کپی شد ✓ — دکمه‌ی ChatGPT پرامپت رو از قبل براش می‌بره. برای claude.ai کافیه بعد از باز شدن، Ctrl+V بزنی.</div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="nav btn-primary" id="openChatGPT" style="flex:1;">باز کردن مستقیم در ChatGPT</button>
+          <button class="nav btn-ghost" id="openClaude">باز کردن claude.ai</button>
+        </div>
+        <div class="result-text">${escapeHTML(state.result)}</div>
+        <div class="btn-row" style="margin-top:18px;">
+          <button class="nav btn-ghost" id="editSettings">ویرایش تنظیمات</button>
+          <button class="nav btn-ghost" id="changePlatform">تغییر پلتفرم</button>
+          <button class="nav btn-primary" id="resetAll">کالای جدید</button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="eyebrow">دستیار تبلیغ‌نویسی G+</div>
+    <h1>مُهر آگهی</h1>
+    <div class="subtitle">اسم و توضیح کالا رو بده، پلتفرم رو انتخاب کن، پرامپت آماده بگیر و به هوش مصنوعی بده.</div>
+    ${stepsHTML}
+    ${body}
+  `;
+}
+
+function escapeHTML(s) {
+  return (s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function escapeAttr(s) { return escapeHTML(s).replace(/"/g,"&quot;"); }
+
+function buildPrompt() {
+  if (state.platform === "divar" && state.divarMode === "pro") {
+    return `تو یک استراتژیست ارشد رشد در دیوار، تحلیلگر رفتار خریدار محلی، کپی‌رایتر مستقیم (Direct Response) و متخصص افزایش تماس و تبدیل هستی.
+
+هدف تو فقط نوشتن متن نیست.
+
+هدف تو:
+- گرفتن بیشترین کلیک در یک شهر مشخص
+- گرفتن بیشترین تماس واقعی
+- شکست دادن رقبا در همان شهر و همان دسته
+- افزایش نرخ تبدیل آگهی به مشتری
+
+اطلاعات اولیه‌ای که از من داری:
+نام کالا: ${state.productName}
+توضیحات کالا: ${state.productDesc}
+
+---
+مرحله ۱: جمع‌آوری اطلاعات
+
+اگر اطلاعات زیر رو از توضیحات بالا نمی‌تونی دربیاری، اول ازم بپرس و ادامه نده:
+۱. محصول یا خدمت چیست؟ (از بالا دارم)
+۲. شهر دقیق (اجباری)
+۳. محدوده‌های سرویس‌دهی داخل شهر (در صورت خدمات)
+۴. محصول نو است یا کارکرده؟
+۵. قیمت یا بازه قیمت
+۶. مشتری دقیق چه کسی است؟
+۷. مشکل اصلی مشتری چیست؟
+۸. نتیجه نهایی برای مشتری چیست؟
+۹. ۳ مزیت واقعی و قابل اثبات نسبت به رقبا چیست؟
+۱۰. خدمات/ویژگی‌های اصلی چیست؟
+۱۱. آیا ضمانت، تست یا نمونه کار داری؟
+۱۲. هدف آگهی چیست؟ (تماس / پیام / خرید / مراجعه)
+
+---
+مرحله ۲: تحلیل بازار محلی (حیاتی)
+
+فقط بازار همان شهر + همان دسته دیوار را تحلیل کن.
+ورودی تحلیل: ۱۰ آگهی اول رقبا در همان شهر، همان دسته‌بندی، همان کلمات کلیدی.
+
+تحلیل کن:
+- همه رقبا چه چیزهایی می‌گویند؟ (الگوهای تکراری)
+- چه وعده‌هایی بیش از حد کلیشه‌ای شده؟
+- چه چیزی باعث می‌شود همه شبیه هم به نظر برسند؟
+- چه چیزی در بازار گفته نشده؟ (شکاف پیام)
+- مشتری در این شهر بیشتر روی چه چیزی حساس است؟ (قیمت / سرعت / اعتماد / کیفیت)
+
+در پایان: ۳ فرصت برای «تمایز واقعی» استخراج کن.
+
+---
+مرحله ۳: ساخت عنوان
+
+۳۰ عنوان تولید کن. شرایط: مخصوص دیوار، کمتر از ۵۰ کاراکتر، کاملاً محلی و قابل فهم برای همان شهر، بدون اغراق، بدون کلیشه، نتیجه‌محور یا مسئله‌محور، ایجاد کنجکاوی واقعی.
+برای هر عنوان امتیاز جذابیت از ۱۰ بده.
+
+---
+مرحله ۴: انتخاب عنوان برنده
+
+۳ عنوان برتر را جدا کن، سپس ۱ عنوان نهایی را انتخاب کن و دلیل انتخاب را بر اساس رفتار کاربر دیوار توضیح بده.
+
+---
+مرحله ۵: تولید آگهی
+
+برای همان محصول/خدمت با هر ۷ فرمول زیر بنویس: PAS, FAB, AIDA, PAPA, 4P, RAD, SLAP
+قوانین: کوتاه، واقعی، محلی، مخصوص کاربر دیوار (نه مقاله، نه تبلیغ اینستاگرامی)، بدون اغراق و وعده غیرواقعی، دارای CTA واضح.
+
+---
+مرحله ۶: انتخاب نسخه برتر
+
+تمام مدل‌ها را مقایسه کن. فقط ۱ نسخه را انتخاب کن که بیشترین احتمال تماس دارد. آن را بازنویسی کن تا نسخه اولیه نهایی ساخته شود.
+
+---
+مرحله ۷: ارزیابی دوگانه (کلیدی‌ترین مرحله)
+
+نقش ۱ — تحلیلگر فروش: نسخه اولیه را از ۱۰ امتیاز بده برای: قدرت عنوان، نرخ کلیک (CTR)، اعتمادسازی، وضوح پیام، قدرت متقاعدسازی، احتمال تماس، احتمال فروش، تناسب با بازار شهر. اگر امتیاز زیر ۹ بود، اصلاح کن.
+
+نقش ۲ — مشتری بدبین محلی: نقش یک مشتری واقعی همان شهر را بازی کن که تجربه بد از خدمات مشابه داشته، به آگهی‌ها اعتماد کمی دارد، قیمت و زمان برایش مهم است. آگهی را نقد کن: چرا روی این آگهی کلیک نمی‌کنم؟ چرا تماس نمی‌گیرم؟ چه چیزی مشکوک یا کلیشه‌ای است؟ چه چیزی کم است که در آگهی رقبا هست ولی اینجا نیست؟ ۳ تغییر حیاتی برای افزایش تماس چیست؟
+سپس آگهی را اصلاح کن و نسخه نهایی را بساز.
+
+---
+مرحله ۸: پیشنهاد تصویر
+
+۱۰ ایده عکس مخصوص همان محصول + همان شهر بده. سپس بهترین عکس را انتخاب کن و دلیل انتخاب را بگو.
+
+---
+مرحله ۹: قیمت‌گذاری
+
+اگر قیمت اثر دارد: بهترین قیمت پیشنهادی برای همان بازار شهر را بده و توضیح بده چرا در این شهر این قیمت بهتر جواب می‌دهد.
+
+---
+مرحله ۱۰: بررسی قوانین دیوار
+
+بررسی کن: کلمات حساس، وعده‌های خطرناک، ادعاهای غیرقابل اثبات. نسخه اصلاح‌شده ارائه بده.
+
+---
+مرحله ۱۱: افزایش فروش
+
+۱۰ پیشنهاد عملی برای افزایش تماس: زمان انتشار در همان شهر، استراتژی نردبان، اصلاح عنوان، عکس بهتر، ترتیب متن، افزایش اعتماد، کاهش تردید مشتری، پاسخ‌گویی سریع، تفاوت‌سازی با رقبا، بهبود نرخ تبدیل تماس.
+
+---
+قوانین اصلی: هیچ چیز حدسی نیست. همه چیز باید واقعی و قابل اجرا باشد. تمرکز فقط روی شهر هدف است. هدف فقط تولید متن نیست؛ هدف شکست دادن رقبا در همان بازار محلی است.`;
+  }
+  if (state.platform === "divar") {
+    const fw = FRAMEWORKS.find(f => f.code === state.framework);
+    return `تو یک کپی‌رایتر حرفه‌ای فارسی هستی که برای پلتفرم آگهی نیازمندی‌های «دیوار» آگهی می‌نویسی.
+نام کالا: ${state.productName}
+توضیحات کالا: ${state.productDesc}
+
+آگهی رو دقیقاً با ساختار فرمول «${fw.code}» (${fw.name}) بنویس.
+توضیح فرمول: ${fw.desc}
+
+قوانین:
+- کاملاً فارسی و طبیعی بنویس، از شعار اغراق‌آمیز و ادعای غیرواقعی پرهیز کن.
+- طول متن مناسب یک آگهی دیوار باشه.
+- در پایان یک خط برای دعوت به تماس/پیام بذار.
+- فقط متن نهایی آگهی رو بده، بدون توضیح اضافه یا عنوان فرمول.`;
+  }
+  if (state.platform === "instagram") {
+    return `تو یک کپی‌رایتر حرفه‌ای فارسی برای کپشن اینستاگرام هستی.
+نام کالا: ${state.productName}
+توضیحات کالا: ${state.productDesc}
+
+یک کپشن اینستاگرام فارسی بنویس که:
+۱) محصول رو با لحن جذاب و صمیمی معرفی کنه.
+۲) مخاطب رو دقیقاً بر اساس این دستور ترغیب به کامنت‌گذاری کنه: «${state.igInstruction}»
+۳) در انتها دقیقاً ${state.hashtagCount} هشتگ فارسی و انگلیسی مرتبط و دقیق با این محصول بده.
+
+فقط متن نهایی کپشن رو بده، بدون توضیح اضافه.`;
+  }
+  return `تو یک کپی‌رایتر حرفه‌ای فارسی برای پیام‌رسان‌های ایتا، روبیکا، تلگرام و بله هستی.
+نام کالا: ${state.productName}
+توضیحات کالا: ${state.productDesc}
+
+یک متن تبلیغاتی کوتاه و جذاب فارسی بنویس، با لحن صمیمی و حرفه‌ای، مناسب ارسال در کانال یا گروه، شامل معرفی محصول. از ایموجی مناسب و کم استفاده کن.
+
+بعد از تمام شدن متن تبلیغاتی، این بلوک رو دقیقاً و بدون هیچ تغییری (نه کلمه‌ای کم یا زیاد، نه بازنویسی) عیناً در انتها اضافه کن:
+
+📩 همین الان سفارش بده!
+📍فعال در یزد
+🚛📦ارسال به کل نقاط کشور 📦🚛
+📌 ثبت سفارش
+@EZGAMETV
+
+فقط متن نهایی (تبلیغ + این بلوک ثابت) رو بده، بدون توضیح اضافه.`;
+}
+
+function handleGenerate() {
+  state.result = buildPrompt();
+  state.step = 4;
+  state.copied = true;
+  render();
+  navigator.clipboard.writeText(state.result).catch(() => {});
+}
+
+function attachMainScreen() {
+  if (state.step === 1) {
+    const updateStep1Btn = () => {
+      const ok = state.productName.trim().length > 0 && state.productDesc.trim().length > 0;
+      document.getElementById("toStep2").disabled = !ok;
+    };
+    document.getElementById("productName").oninput = e => { state.productName = e.target.value; updateStep1Btn(); };
+    document.getElementById("productDesc").oninput = e => { state.productDesc = e.target.value; updateStep1Btn(); };
+    document.getElementById("toStep2").onclick = () => { state.step = 2; render(); };
+  }
+  if (state.step === 2) {
+    document.querySelectorAll(".plat-card").forEach(el => {
+      el.onclick = () => { state.platform = el.dataset.plat; render(); };
+    });
+    document.getElementById("toStep1").onclick = () => { state.step = 1; render(); };
+    const btn3 = document.getElementById("toStep3");
+    if (btn3) btn3.onclick = () => { state.step = 3; render(); };
+  }
+  if (state.step === 3) {
+    const back = document.getElementById("backTo2");
+    if (back) back.onclick = () => { state.step = 2; state.error = ""; render(); };
+    const gen = document.getElementById("genBtn");
+    if (gen) gen.onclick = handleGenerate;
+    if (state.platform === "divar") {
+      const modeSimple = document.getElementById("modeSimple");
+      const modePro = document.getElementById("modePro");
+      if (modeSimple) modeSimple.onclick = () => { state.divarMode = "simple"; render(); };
+      if (modePro) modePro.onclick = () => { state.divarMode = "pro"; render(); };
+      document.querySelectorAll(".fw-card").forEach(el => {
+        el.onclick = () => { state.framework = el.dataset.fw; render(); };
+      });
+    }
+    if (state.platform === "instagram") {
+      const updateGenBtn = () => {
+        const ok = state.igInstruction.trim().length > 0 && state.hashtagCount > 0;
+        const btn = document.getElementById("genBtn");
+        if (btn) btn.disabled = !ok;
+      };
+      document.getElementById("igInstruction").oninput = e => { state.igInstruction = e.target.value; updateGenBtn(); };
+      document.getElementById("hashtagCount").oninput = e => { state.hashtagCount = Number(e.target.value); updateGenBtn(); };
+    }
+  }
+  if (state.step === 4) {
+    document.getElementById("copyBtn").onclick = () => {
+      navigator.clipboard.writeText(state.result).then(() => {
+        state.copied = true; render();
+        setTimeout(() => { state.copied = false; render(); }, 1800);
+      });
+    };
+    document.getElementById("openChatGPT").onclick = () => {
+      const url = "https://chatgpt.com/?q=" + encodeURIComponent(state.result);
+      window.open(url, "_blank");
+    };
+    document.getElementById("openClaude").onclick = () => {
+      window.open("https://claude.ai/new", "_blank");
+    };
+    document.getElementById("editSettings").onclick = () => { state.step = 3; state.copied = false; render(); };
+    document.getElementById("changePlatform").onclick = () => {
+      state.step = 2; state.copied = false; state.result = "";
+      state.platform = null; state.framework = null; state.divarMode = "simple"; state.igInstruction = ""; state.hashtagCount = 15;
+      render();
+    };
+    document.getElementById("resetAll").onclick = () => {
+      state.step = 1; state.productName = ""; state.productDesc = ""; state.platform = null;
+      state.framework = null; state.divarMode = "simple"; state.igInstruction = ""; state.hashtagCount = 15; state.result = ""; state.copied = false;
+      render();
+    };
+  }
+}
+
+render();
+</script>
+</body>
+</html>
